@@ -36,7 +36,7 @@ We need to generate fake test data in order for our model to take in a range of 
     "areaperils_per_event": 100,
     "intensity_sparseness": 0.5,
     "num_periods": 1000,
-    "num_locations": 1000,https://docs.python.org/3/library/json.html
+    "num_locations": 1000,
     "coverages_per_location": 3,
     "num_layers": 1
 }
@@ -59,7 +59,27 @@ We now have all the data that we need to run our model so we can move onto the n
 
 ## Read events and stream them
 Before we read and stream the event IDs, we have to create an input directory and copy the events into this with the command below:
-
 ```
 mkdir input && cp events.bin ./input/events.bin
 ```
+We now have event IDs in our input directory so we can read and stream our event IDs with the command below:
+```
+eve 1 1
+```
+[ENTER DESCRIPTION ABOUT THE 1 1]
+
+Running this gives us a byte stream that cannot be read by the human eyes as it looks like the printout snippet below:
+```
+�!�"�#�$�%�&�'�(�)�*�+�,�-�.�/�0�1�2
+```
+The ```getmodel``` that is next in the pipeline will process this stream. However, if you want to process this yourself in Python, this can be done using the [struct](https://docs.python.org/3/library/struct.html) module with the code below:
+
+```python
+import sys
+import struct
+
+data = sys.stdin.buffer.read()
+eve_raw_data = [data[i:i + 4] for i in range(0, len(data), 4)]
+eve_buffer = [struct.unpack("i", i)[0] for i in eve_raw_data]
+```
+Because the event IDs are integers. Because integers take up 4 bytes each, we loop through the data breaking it into chunks or 4 bytes and using the [struct](https://docs.python.org/3/library/struct.html) module to unpack this giving us a list of integers that are event IDs. With this, we can move onto our next section which is constructing a model. 
