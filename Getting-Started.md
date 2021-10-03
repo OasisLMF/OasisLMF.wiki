@@ -54,6 +54,14 @@ Here we can see that the ```-C``` argument points to our [```JSON```](https://do
 * ***vulnerability.bin***: contains the data about the probability of the disasters causing damage within a damage bin in a geographical location
 * ***occurrence.bin***: [PLEASE ADD AN DESCRIPTION HERE]
 * ***damage_bin_dict.bin***: [PLEASE ADD AN DESCRIPTION HERE]
+* ***coverages.bin***: [PLEASE ADD AN DESCRIPTION HERE]
+* ***fm_policytc.bin***: [PLEASE ADD AN DESCRIPTION HERE]
+* ***fm_programme.bin***: [PLEASE ADD AN DESCRIPTION HERE]
+* ***fm_xref.bin***: [PLEASE ADD AN DESCRIPTION HERE]
+* ***fm_profile.bin***: [PLEASE ADD AN DESCRIPTION HERE]
+* ***fmsummaryxref.bin***: [PLEASE ADD AN DESCRIPTION HERE]
+* ***gulsummaryxref.bin***: [PLEASE ADD AN DESCRIPTION HERE]
+* ***items.bin***: [PLEASE ADD AN DESCRIPTION HERE]
 
 We now have all the data that we need to run our model so we can move onto the next step of reading events and streaming them.
 
@@ -83,3 +91,28 @@ eve_raw_data = [data[i:i + 4] for i in range(0, len(data), 4)]
 eve_buffer = [struct.unpack("i", i)[0] for i in eve_raw_data]
 ```
 Because the event IDs are integers. Because integers take up 4 bytes each, we loop through the data breaking it into chunks or 4 bytes and using the [struct](https://docs.python.org/3/library/struct.html) module to unpack this giving us a list of integers that are event IDs. With this, we can move onto our next section which is constructing a model. 
+
+## Construct a python model
+Before we use a model, we have to ensure that the correct data is in the ```static``` and ```input``` directories with the command below:
+
+```
+mkdir static && cp footprint.bin ./static/footprint.bin && cp items.bin ./input/items.bin && cp vulnerability.bin ./static/vulnerability.bin && cp damage_bin_dict.bin ./static/damage_bin_dict.bin && cp footprint.idx ./static/footprint.idx
+```
+Now that our data is in the correct directories, we can run the ```getmodel``` command and dump the output into a ```csv``` file with the command below:
+
+```
+eve 1 1 | getmodel | cdftocsv > dump.csv
+```
+This streams the event IDs into the ```getmodel```, the model is then passed into the ```cdftocsv``` and the output of this is dumped into a ```csv``` file called ```dump.csv```. The outcome in the ```dump.csv``` will look similar to the outcome below:
+```
+| event_id | areaperil_id | vulnerability_id | bin_index | prob_to  | bin_mean |
+|----------|--------------|------------------|-----------|----------|----------|
+| 1        | 7            | 3                | 1         | 0.104854 | 0.00000  |
+| 1        | 7            | 3                | 2         | 0.288763 | 0.0625   |
+| 1        | 7            | 3                | 3         | 0.480476 | 0.187500 |
+| 1        | 7            | 3                | 4         | 0.505688 | 0.312500 |
+| ..       | ..           | ..               | ..        | ..       | ..       |
+| 1        | 7            | 3                | 10        | 1        | 1        |
+| 1        | 7            | 9                | 1         | 0.194455 | 0.00000  |
+``` 
+Here the ```prob_to``` is the probability of an event happening multiplied by the probability of damage happening. The probability of ```prob_to``` for all ```bin_index```s for a specific ```vulnerability_id```, ```areaperil_id```, and ```event_id```. 
