@@ -8,7 +8,7 @@ Welcome to the [```OasisLMF```](https://pypi.org/project/oasislmf/) package. In 
 
 Carrying out these steps will enable us to understand the basics of how the model pipeline works. It will also enable us to test our installation and contribute to the project. 
 
-## Installing OasisLMF 
+## Installing OasisLMF
 Installing OasisLMF is supported via [```pip```](https://pypi.org/project/oasislmf/). This can be done by carrying out the command below:
 
 ```
