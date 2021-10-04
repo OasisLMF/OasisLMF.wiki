@@ -92,7 +92,7 @@ eve_buffer = [struct.unpack("i", i)[0] for i in eve_raw_data]
 ```
 Because the event IDs are integers. Because integers take up 4 bytes each, we loop through the data breaking it into chunks or 4 bytes and using the [struct](https://docs.python.org/3/library/struct.html) module to unpack this giving us a list of integers that are event IDs. With this, we can move onto our next section which is constructing a model. 
 
-## Construct a python model
+## Construct a model
 Before we use a model, we have to ensure that the correct data is in the ```static``` and ```input``` directories with the command below:
 
 ```
