@@ -116,3 +116,11 @@ This streams the event IDs into the ```getmodel```, the model is then passed int
 | 1        | 7            | 9                | 1         | 0.194455 | 0.00000  |
 ``` 
 Here the ```prob_to``` is the probability of an event happening multiplied by the probability of damage happening. The probability of ```prob_to``` for all ```bin_index```s for a specific ```vulnerability_id```, ```areaperil_id```, and ```event_id```. 
+
+## Construct a Python model
+When running a Python model, we have to define the type of file that we are ingesting. This is because we have only binary files and the Python model ingests ```csv``` files as default. We can run our Python model with the command below:
+
+```
+eve 1 1 | getpymodel -f bin | cdftocsv > dump_two.csv
+```
+This achieves the same as the previous section. However, it runs in the Python model so at this stage it will be slower. We have also dumped the data in the file ```dump_two.csv```. 
