@@ -114,7 +114,7 @@ This streams the event IDs into the ```getmodel```, the model is then passed int
 | ..       | ..           | ..               | ..        | ..       | ..       |
 | 1        | 7            | 3                | 10        | 1        | 1        |
 | 1        | 7            | 9                | 1         | 0.194455 | 0.00000  |
-``` 
+```
 Here the ```prob_to``` is the probability of an event happening multiplied by the probability of damage happening. The probability of ```prob_to``` for all ```bin_index```s for a specific ```vulnerability_id```, ```areaperil_id```, and ```event_id```. 
 
 ## Construct a Python model
@@ -124,3 +124,33 @@ When running a Python model, we have to define the type of file that we are inge
 eve 1 1 | getpymodel -f bin | cdftocsv > dump_two.csv
 ```
 This achieves the same as the previous section. However, it runs in the Python model so at this stage it will be slower. We have also dumped the data in the file ```dump_two.csv```. 
+
+We have now run a basic model with fake data. With this knowledge we can now move onto a toy example where we run an end to end model. We have not covered everything that goes on in the end to end model however, we know enough not to be completely lost. Instead, we should now know where to look to get further answers when looking at this toy example with a little guidance. 
+
+## Running an end to end Toy model
+
+Our toy model in the [Paris windstorm model](https://github.com/OasisLMF/ParisWindstormModel/tree/keys-lookup). We need to clone the repo and ensure that we have [OasisLMF](https://pypi.org/project/oasislmf/) pip package installed to run it. Once this is done, we can run our model with the command below:
+
+```
+oasislmf model run --config oasislmf_mdk.json
+```
+
+ Here, we are running the model using the config file that is already defined in the repo. This will result in a lot of printout where the model is being created and then ran. We can see the result in the ```runs``` directory. Here we will see a losses directory with a random number which denotes the model run. If you run multiple models you will see multiple losses directories with multiple unique IDs. So build on what we learnt in the previous sections we can inspect the bash script below:
+
+```
+ParisWindstormModel/runs/losses-XXXXXXXXXXXXXX/run_ktools.sh
+```
+
+This bash script is essentially the entire process of constructing the model and running it. There is a lot of moving parts here that we have not covered yet, however, if we scroll down we can see the something we kind of understand as seen below:
+
+```
+( eve 1 8 | getmodel | gulcalc -S10 -L0 -a0 -i ...
+( eve 2 8 | getmodel | gulcalc -S10 -L0 -a0 -i ...
+( eve 3 8 | getmodel | gulcalc -S10 -L0 -a0 -i ...
+( eve 4 8 | getmodel | gulcalc -S10 -L0 -a0 -i ...
+( eve 5 8 | getmodel | gulcalc -S10 -L0 -a0 -i ...
+( eve 6 8 | getmodel | gulcalc -S10 -L0 -a0 -i ...
+( eve 7 8 | getmodel | gulcalc -S10 -L0 -a0 -i ...
+( eve 8 8 | getmodel | gulcalc -S10 -L0 -a0 -i ...
+```
+
