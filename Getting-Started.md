@@ -154,3 +154,4 @@ This bash script is essentially the entire process of constructing the model and
 ( eve 8 8 | getmodel | gulcalc -S10 -L0 -a0 -i ...
 ```
 
+Here we have split our events into eight different streams and fed them into our getmodel and then fed the results of the getmodel to the rest of the process.
