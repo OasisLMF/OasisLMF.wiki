@@ -213,7 +213,7 @@ A general analysis settings config file has the following layout:
 
 On top of allowing user to set their own steps to create a lookup, Oasis builtin lookup provide a easy way to add your own custom functions if more complex behavior are needed.
 
-### 1. create a custom class
+### 1. creating a custom class
 to create our own functions we first need to create our custom class that will inherit from the built-in lookup
 the simplest way is to create a <module_name>.py file in the folder where your lookup_config.json file is (module_name can be any name of your choice).
 in lookup_config.json change
