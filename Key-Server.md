@@ -209,13 +209,120 @@ A general analysis settings config file has the following layout:
 
 
 
-## [Standard lookup functions](standard-lookup-functions)
+## [custom lookup](custom-lookup)
 
-The 
+On top of allowing user to set their own steps to create a lookup, Oasis builtin lookup provide a easy way to add your own custom functions if more complex behavior are needed.
+
+1. create a custom class
+to create our own functions we first need to create our custom class that will inherit from the built-in lookup
+the simplest way is to create a <module_name>.py file in the folder where your lookup_config.json file is (module_name can be any name of your choice).
+in lookup_config.json change
+"builtin_lookup_type": "new_lookup",
+to
+"lookup_module_path": "<module_name>.py",
+
+in <module_name>.py we create our custom class <model_id>KeysLookup where <model_id> is the model_id in your lookup config.
+`from oasislmf.lookup.builtin import Lookup
+
+class <model_id>Lookup(Lookup):
+    pass`
+
+This is done, Oasis will now use you custom lookup in the key server (although for the moment the custom lookup behave exactly like the built-in one)
+
+You may want to have your custom lookup in a different path, it is possible lookup_module_path can be an absolute path of a path relative to 
+lookup_config.json
+
+there is two other ways to have oasis call your custom lookup class specifying in lookup_config.json:
+* "lookup_module" will load the module and use the class named f'{self.config['model']['model_id']}KeysLookup'
+* "lookup_class" will load and return the class from the python environment.
+"lookup_class": "my_package.MySpecialLookup" will do like "from my_package import MySpecialLookup"
+
+2. creating static function
+if your custom function is static (doesn't need have parameters) you can just add a static method to your lookup class with the signature
+fct_name(locations)=>locations
+
+for example let's say we want to have a default height if missing based on the number of Storeys.
+with numberofstoreys between 0 and 100
+
+`class <model_id>Lookup(Lookup):
+    @staticmethod
+    def storey_nb_to_height(locations):
+        missing_height_with_storeys = ~locations['numberofstoreys'].isna() & locations['buildingheight'].isna()
+        loc_missing = locations[missing_height_with_storeys]
+        loc_missing['buildingheight'] = locations['numberofstoreys'].clip(0, 100) * 3 # as a default each storey is 3 meters
+        return pd.concat([loc_missing, locations[~missing_height_with_storeys])
+`
+then we can call our function by adding it in our strategy in lookup_config.json
+"strategy": ["storey_nb_to_height", ...]
 
 
+3. creating parametric function
+you may want to have function that will depend on parameter that will be specify in you lookup config.
+let's take our storey example above and put the min max and storey heigh as parameters.
 
-```
-oasislmf model run --config ./oasislmf_MENAEQ_MDK_local.json
-```
+then the code will be changed to:
+`class <model_id>Lookup(Lookup):
+
+    def build_storey_nb_to_height(self, min, max, height):
+        def fct(locations):
+            missing_height_with_storeys = ~locations['numberofstoreys'].isna() & locations['buildingheight'].isna()
+            loc_missing = locations[missing_height_with_storeys]
+            loc_missing['buildingheight'] = locations['numberofstoreys'].clip(min, max) * height # as a default each storey is 3 meters
+            return pd.concat([loc_missing, locations[~missing_height_with_storeys])
+       
+       return fct
+`
+as the function has parameters, on top of adding the step name to strategy we also need to specify the parameter in step_definition:
+`    "step_definition": {
+        "default_height":{
+            "type": "storey_nb_to_height",
+            "columns": ["numberofstoreys", "buildingheight"],
+            "parameters": {
+                "min": 0,
+                "max": 100,
+                "height": 3,
+            }
+        },
+        ...
+        }
+     "strategy": ["default_height", ...] # step name and function name can be the same but if different make sure it is the step name in startegy
+`
+custom parametric function let you be as flexible as you need and also let you use builtin function.
+in this example we will use custom function to use two different method of geo-localization depending on the data available.
+if we have lat lon we use it otherwise we use a mapping file based on the locuserdef1 column.
+
+
+`from oasislmf.lookup.builtin import Lookup
+import pandas as pd
+
+class <model_id>Lookup(Lookup):
+    def build_peril_methods(self, file_path_loc_id, file_path_rtree1, file_type_rtree,
+                            nearest_neighbor_min_distance=-1, id_columns=[], **kwargs):
+        merge = self.build_merge(file_path_loc_id, id_columns=[], **kwargs)
+        rtree1 = self.build_rtree(file_path_rtree1, file_type_rtree, id_columns, nearest_neighbor_min_distance)
+
+        def fct(locations):
+            # get all invalid lat long and use locuserdef1
+            null_gdf = locations["longitude"].isna() | locations["latitude"].isna()
+            null_gdf_loc = merge(locations[null_gdf])
+
+            # rtree method
+            gdf_loc1 = rtree1(locations[~null_gdf])
+
+            return pd.concat([gdf_loc1, null_gdf_loc])
+
+        return fct`
+
+in lookup_config.json, we define the step and its parameters:
+`"peril_methods":{
+            "type": "peril_methods",
+            "columns": ["latitude", "longitude", "locuserdef1"],
+            "parameters": {
+                "file_path_loc_id": "%%KEYS_DATA_PATH%%/locuserdef1_mapping.csv",
+                "file_path_rtree": "%%KEYS_DATA_PATH%%/areaperil_dict.parquet",
+                "file_type_rtree": "parquet",
+                "id_columns": ["area_peril_id"],
+                "nearest_neighbor_min_distance": -1
+            }
+        },`
 
