@@ -244,7 +244,8 @@ fct_name(locations)=>locations
 for example let's say we want to have a default height if missing based on the number of Storeys.
 with numberofstoreys between 0 and 100
 
-``from oasislmf.lookup.builtin import Lookup
+```python
+from oasislmf.lookup.builtin import Lookup
 import pandas as pd
 
 class <model_id>Lookup(Lookup):
@@ -254,7 +255,8 @@ class <model_id>Lookup(Lookup):
         loc_missing = locations[missing_height_with_storeys]
         loc_missing['buildingheight'] = locations['numberofstoreys'].clip(0, 100) * 3 # as a default each storey is 3 meters
         return pd.concat([loc_missing, locations[~missing_height_with_storeys])
-`
+```
+
 then we can call our function by adding it in our strategy in lookup_config.json
 "strategy": ["storey_nb_to_height", ...]
 
@@ -279,7 +281,9 @@ class <model_id>Lookup(Lookup):
        return fct
 `
 as the function has parameters, on top of adding the step name to strategy we also need to specify the parameter in step_definition:
-`    "step_definition": {
+
+```json
+    "step_definition": {
         "default_height":{
             "type": "storey_nb_to_height",
             "columns": ["numberofstoreys", "buildingheight"],
@@ -292,7 +296,7 @@ as the function has parameters, on top of adding the step name to strategy we al
         ...
         }
      "strategy": ["default_height", ...] # step name and function name can be the same but if different make sure it is the step name in startegy
-`
+```
 custom parametric function let you be as flexible as you need and also let you use builtin function.
 in this example we will use custom function to use two different method of geo-localization depending on the data available.
 if we have lat lon we use it otherwise we use a mapping file based on the locuserdef1 column.
@@ -320,7 +324,9 @@ class <model_id>Lookup(Lookup):
         return fct`
 
 in lookup_config.json, we define the step and its parameters:
-`"peril_methods":{
+
+```json
+"peril_methods":{
             "type": "peril_methods",
             "columns": ["latitude", "longitude", "locuserdef1"],
             "parameters": {
@@ -330,5 +336,6 @@ in lookup_config.json, we define the step and its parameters:
                 "id_columns": ["area_peril_id"],
                 "nearest_neighbor_min_distance": -1
             }
-        },`
+        },
+```
 
