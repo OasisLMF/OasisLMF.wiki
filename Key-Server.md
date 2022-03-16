@@ -213,7 +213,7 @@ A general analysis settings config file has the following layout:
 
 On top of allowing user to set their own steps to create a lookup, Oasis builtin lookup provide a easy way to add your own custom functions if more complex behavior are needed.
 
-1. create a custom class
+### 1. create a custom class
 to create our own functions we first need to create our custom class that will inherit from the built-in lookup
 the simplest way is to create a <module_name>.py file in the folder where your lookup_config.json file is (module_name can be any name of your choice).
 in lookup_config.json change
@@ -237,14 +237,17 @@ there is two other ways to have oasis call your custom lookup class specifying i
 * "lookup_class" will load and return the class from the python environment.
 "lookup_class": "my_package.MySpecialLookup" will do like "from my_package import MySpecialLookup"
 
-2. creating static function
+### 2. creating static function
 if your custom function is static (doesn't need have parameters) you can just add a static method to your lookup class with the signature
 fct_name(locations)=>locations
 
 for example let's say we want to have a default height if missing based on the number of Storeys.
 with numberofstoreys between 0 and 100
 
-`class <model_id>Lookup(Lookup):
+``from oasislmf.lookup.builtin import Lookup
+import pandas as pd
+
+class <model_id>Lookup(Lookup):
     @staticmethod
     def storey_nb_to_height(locations):
         missing_height_with_storeys = ~locations['numberofstoreys'].isna() & locations['buildingheight'].isna()
@@ -256,12 +259,15 @@ then we can call our function by adding it in our strategy in lookup_config.json
 "strategy": ["storey_nb_to_height", ...]
 
 
-3. creating parametric function
+### 3. creating parametric function
 you may want to have function that will depend on parameter that will be specify in you lookup config.
 let's take our storey example above and put the min max and storey heigh as parameters.
 
 then the code will be changed to:
-`class <model_id>Lookup(Lookup):
+`from oasislmf.lookup.builtin import Lookup
+import pandas as pd
+
+class <model_id>Lookup(Lookup):
 
     def build_storey_nb_to_height(self, min, max, height):
         def fct(locations):
