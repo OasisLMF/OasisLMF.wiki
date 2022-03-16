@@ -206,9 +206,6 @@ A general analysis settings config file has the following layout:
 ```
 
 
-
-
-
 ## [custom lookup](custom-lookup)
 
 On top of allowing user to set their own steps to create a lookup, Oasis builtin lookup provide a easy way to add your own custom functions if more complex behavior are needed.
@@ -222,10 +219,12 @@ to
 "lookup_module_path": "<module_name>.py",
 
 in <module_name>.py we create our custom class <model_id>KeysLookup where <model_id> is the model_id in your lookup config.
-`from oasislmf.lookup.builtin import Lookup
+```python
+from oasislmf.lookup.builtin import Lookup
 
 class <model_id>Lookup(Lookup):
-    pass`
+    pass
+```
 
 This is done, Oasis will now use you custom lookup in the key server (although for the moment the custom lookup behave exactly like the built-in one)
 
@@ -266,7 +265,8 @@ you may want to have function that will depend on parameter that will be specify
 let's take our storey example above and put the min max and storey heigh as parameters.
 
 then the code will be changed to:
-`from oasislmf.lookup.builtin import Lookup
+```python
+from oasislmf.lookup.builtin import Lookup
 import pandas as pd
 
 class <model_id>Lookup(Lookup):
@@ -279,7 +279,8 @@ class <model_id>Lookup(Lookup):
             return pd.concat([loc_missing, locations[~missing_height_with_storeys])
        
        return fct
-`
+```
+
 as the function has parameters, on top of adding the step name to strategy we also need to specify the parameter in step_definition:
 
 ```json
@@ -302,7 +303,8 @@ in this example we will use custom function to use two different method of geo-l
 if we have lat lon we use it otherwise we use a mapping file based on the locuserdef1 column.
 
 
-`from oasislmf.lookup.builtin import Lookup
+```python
+from oasislmf.lookup.builtin import Lookup
 import pandas as pd
 
 class <model_id>Lookup(Lookup):
@@ -321,7 +323,7 @@ class <model_id>Lookup(Lookup):
 
             return pd.concat([gdf_loc1, null_gdf_loc])
 
-        return fct`
+        return fct```
 
 in lookup_config.json, we define the step and its parameters:
 
