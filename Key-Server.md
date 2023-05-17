@@ -90,24 +90,24 @@ This will run our ```simple_add``` function with the parameters defined in the J
 
 ## builtin function
 ### combine
-build a function that will combine several strategy trying to achieve the same purpose by different mean into one.
-for example, finding the correct area_peril_id for a location with one method using (latitude, longitude)
-and one using postcode.
-each strategy will be applied sequentially on the location that steal have OASIS_UNKNOWN_ID in their id_columns after the precedent strategy
+        build a function that will combine several strategy trying to achieve the same purpose by different mean into one.
+        for example, finding the correct area_peril_id for a location with one method using (latitude, longitude)
+        and one using postcode.
+        each strategy will be applied sequentially on the location that steal have OASIS_UNKNOWN_ID in their id_columns after the precedent strategy
 
 ### split_loc_perils_covered
-split the value of LocPerilsCovered into multiple line, taking peril group into account
-drop all line that are not in the list model_perils_covered
+        split the value of LocPerilsCovered into multiple line, taking peril group into account
+        drop all line that are not in the list model_perils_covered
 
 ### prepare
-Prepare the dataframe by setting default, min and max values and type
-support several simple DataFrame preparation:
-    default: create the column if missing and replace the nan value with the default value
-    max: truncate the values in a column to the specified max
-    min: truncate the values in a column to the specified min
-    type: convert the type of the column to the specified numpy dtype
-        Note that we use the string representation of numpy dtype available at
-        https://numpy.org/doc/stable/reference/arrays.dtypes.html#arrays-dtypes-constructing
+        Prepare the dataframe by setting default, min and max values and type
+        support several simple DataFrame preparation:
+            default: create the column if missing and replace the nan value with the default value
+            max: truncate the values in a column to the specified max
+            min: truncate the values in a column to the specified min
+            type: convert the type of the column to the specified numpy dtype
+                Note that we use the string representation of numpy dtype available at
+                https://numpy.org/doc/stable/reference/arrays.dtypes.html#arrays-dtypes-constructing
 
 ### rtree
         Function Factory to associate location to area_peril based on the rtree method
