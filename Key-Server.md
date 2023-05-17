@@ -151,7 +151,7 @@ associate an id to each square of a grid define by the limit of lat and lon
             "new_cols": to create a new column with a certain values
 
 
-#### [Lookup config file](#lookup-config-file)
+### [Lookup config file](#lookup-config-file)
 
 If we are to define a basic config file we can so with the following:
 
@@ -205,7 +205,7 @@ If we are to define a basic config file we can so with the following:
 
 
 
-#### [General config file](#general-config-file)
+### [General config file](#general-config-file)
 
 The general config file has to have to following parameters:
 
@@ -233,7 +233,7 @@ The general config file has to have to following parameters:
 
 
 
-#### [Analysis settings config file](#analysis-settings-config)
+### [Analysis settings config file](#analysis-settings-config)
 
 A general analysis settings config file has the following layout:
 
