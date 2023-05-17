@@ -144,10 +144,6 @@ associate an id to each square of a grid define by the limit of lat and lon
 
         this is an efficient way to map a combination of column that have a finite scope to an idea.
 
-
-We do not have to write all functions from scratch. There are some [generic functions](general-config-file) that can be utilised. However, even if we want to build custom functions for everything, we have to still use one predefined function which is the ```prepare``` function. The ```prepare``` function gets us to define the columns that we are going to end up with. We can also define the default values of these columns and they will be applied if the column is not defined in the ```columns``` parameter of another step, then the default value will be applied. 
-
-
 ### simple_pivot
         allow to pivot columns of the locations dataframe into multiple rows
         each pivot in the pivot list may define:
