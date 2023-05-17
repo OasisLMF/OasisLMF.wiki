@@ -88,7 +88,7 @@ def build_simple_add(one: int, two: int, name: str) -> "_internal_function":
 
 This will run our ```simple_add``` function with the parameters defined in the JSON file above. Once the strategy sequence has finished the final result data frame will be passed forward for further processing. Even though we have built our ```build_simple_add``` function we have to ensure that we do not have a ```simple_add``` attribute or function defined in our class otherwise this will try and run and the ```build_simple_add``` function will not be touched. It also has to be noted that we have signposted our ```["example"]``` column name in the ```"columns"``` field. This is to ensure that our ```example``` field is not wiped at the end of the process. 
 
-## builtin function
+## Builtin Function
 ### combine
         build a function that will combine several strategy trying to achieve the same purpose by different mean into one.
         for example, finding the correct area_peril_id for a location with one method using (latitude, longitude)
@@ -150,7 +150,7 @@ associate an id to each square of a grid define by the limit of lat and lon
             "on": to rename a column into a new one
             "new_cols": to create a new column with a certain values
 
-
+## Config
 ### [Lookup config file](#lookup-config-file)
 
 If we are to define a basic config file we can so with the following:
