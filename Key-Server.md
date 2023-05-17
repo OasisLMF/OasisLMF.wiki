@@ -88,8 +88,71 @@ def build_simple_add(one: int, two: int, name: str) -> "_internal_function":
 
 This will run our ```simple_add``` function with the parameters defined in the JSON file above. Once the strategy sequence has finished the final result data frame will be passed forward for further processing. Even though we have built our ```build_simple_add``` function we have to ensure that we do not have a ```simple_add``` attribute or function defined in our class otherwise this will try and run and the ```build_simple_add``` function will not be touched. It also has to be noted that we have signposted our ```["example"]``` column name in the ```"columns"``` field. This is to ensure that our ```example``` field is not wiped at the end of the process. 
 
+## builtin function
+### combine
+build a function that will combine several strategy trying to achieve the same purpose by different mean into one.
+for example, finding the correct area_peril_id for a location with one method using (latitude, longitude)
+and one using postcode.
+each strategy will be applied sequentially on the location that steal have OASIS_UNKNOWN_ID in their id_columns after the precedent strategy
+
+### split_loc_perils_covered
+split the value of LocPerilsCovered into multiple line, taking peril group into account
+drop all line that are not in the list model_perils_covered
+
+### prepare
+Prepare the dataframe by setting default, min and max values and type
+support several simple DataFrame preparation:
+    default: create the column if missing and replace the nan value with the default value
+    max: truncate the values in a column to the specified max
+    min: truncate the values in a column to the specified min
+    type: convert the type of the column to the specified numpy dtype
+        Note that we use the string representation of numpy dtype available at
+        https://numpy.org/doc/stable/reference/arrays.dtypes.html#arrays-dtypes-constructing
+
+### rtree
+        Function Factory to associate location to area_peril based on the rtree method
+
+        !!!
+        please note that this method is quite time consuming (specialy if you use the nearest point option
+        if your peril_area are square you should use area_peril function fixed_size_geo_grid
+        !!!
+
+        file_path: is the path to the file containing the area_peril_dictionary.
+            this file must be a geopandas Dataframe with a valid geometry.
+            an example on how to create such dataframe is available in PiWind
+            if you are new to geo data (in python) and want to learn more, you may have a look at this excellent course:
+            https://automating-gis-processes.github.io/site/index.html
+
+        file_type: can be any format readable by geopandas ('file', 'parquet', ...)
+            see: https://geopandas.readthedocs.io/en/latest/docs/reference/io.html
+            you may have to install additional library such as pyarrow for parquet
+
+        id_columns: column to transform to an 'id_column' (type int32 with nan replace by -1)
+
+        nearest_neighbor_min_distance: option to compute the nearest point if intersection method fails
+            we use:
+            https://automating-gis-processes.github.io/site/notebooks/L3/nearest-neighbor-faster.html
+            but alternatives can be found here:
+            https://gis.stackexchange.com/questions/222315/geopandas-find-nearest-point-in-other-dataframe
+
+### fixed_size_geo_grid
+associate an id to each square of a grid define by the limit of lat and lon
+
+### merge
+        this method will merge the locations Dataframe with the Dataframe present in file_path
+        All non match column present in id_columns will be set to -1
+
+        this is an efficient way to map a combination of column that have a finite scope to an idea.
+
+
 We do not have to write all functions from scratch. There are some [generic functions](general-config-file) that can be utilised. However, even if we want to build custom functions for everything, we have to still use one predefined function which is the ```prepare``` function. The ```prepare``` function gets us to define the columns that we are going to end up with. We can also define the default values of these columns and they will be applied if the column is not defined in the ```columns``` parameter of another step, then the default value will be applied. 
 
+
+### simple_pivot
+        allow to pivot columns of the locations dataframe into multiple rows
+        each pivot in the pivot list may define:
+            "on": to rename a column into a new one
+            "new_cols": to create a new column with a certain values
 
 
 #### [Lookup config file](#lookup-config-file)
